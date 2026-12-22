@@ -24,7 +24,7 @@ let
 
     outputHashAlgo = "sha256";
     outputHashMode = "recursive";
-    outputHash = "sha256-FxtCg7IumNV2F4gb37DfG3zpti/oCxtrtqDdoGY9u3s=";
+    outputHash = "sha256-KVjX6fGB4GR4FT6uH1W/GyXeZ0cqaMtKlZ97YI1oAs4=";
 
     src = null;
     dontUnpack = true;
