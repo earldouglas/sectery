@@ -8,18 +8,23 @@
 
 let
 
+  coursier = pkgs.fetchurl {
+    url = "https://github.com/coursier/coursier/releases/download/v2.1.27/coursier.jar";
+    sha256 = "sha256-jR4NaEpVwJgot6/aSBE5Ry2HoY4FRLuHXi5ePjAPZLM=";
+  };
+
   sectery-producers = pkgs.stdenv.mkDerivation rec {
 
     pname = "sectery-producers";
-    version = "0.1.0-SNAPSHOT";
+    version = "latest.integration";
 
     buildInputs = [
-      pkgs.coursier
+      pkgs.jre
     ];
 
     outputHashAlgo = "sha256";
     outputHashMode = "recursive";
-    outputHash = "sha256-RIe9AjsR79n/Mlcw/N5jlAXrCOXvD6wKlWgkiCSdxGY=";
+    outputHash = "sha256-FxtCg7IumNV2F4gb37DfG3zpti/oCxtrtqDdoGY9u3s=";
 
     src = null;
     dontUnpack = true;
@@ -28,8 +33,8 @@ let
 
       mkdir -p $out/cache
 
-      cs fetch \
-        --quiet \
+      java -jar ${coursier} fetch \
+        --ttl 0s \
         --credentials "${mavenHost} ${mavenUsername}:${mavenPassword}" \
         --repository "${mavenRepo}" \
         --cache $out/cache \

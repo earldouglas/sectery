@@ -8,18 +8,23 @@
 
 let
 
+  coursier = pkgs.fetchurl {
+    url = "https://github.com/coursier/coursier/releases/download/v2.1.27/coursier.jar";
+    sha256 = "sha256-jR4NaEpVwJgot6/aSBE5Ry2HoY4FRLuHXi5ePjAPZLM=";
+  };
+
   sectery-irc = pkgs.stdenv.mkDerivation rec {
 
     pname = "sectery-irc";
-    version = "0.1.0-SNAPSHOT";
+    version = "latest.integration";
 
     buildInputs = [
-      pkgs.coursier
+      pkgs.jre
     ];
 
     outputHashAlgo = "sha256";
     outputHashMode = "recursive";
-    outputHash = "sha256-iLLAdUQidhVYF888J7j1SN5T4PcQjRrAdtl/PwL/NW0=";
+    outputHash = "sha256-L3BXUpKBCvcE745VDyodbCAD/Kt8VO6bGszkKdjv4as=";
 
     src = null;
     dontUnpack = true;
@@ -28,8 +33,8 @@ let
 
       mkdir -p $out/cache
 
-      cs fetch \
-        --quiet \
+      java -jar ${coursier} fetch \
+        --ttl 0s \
         --credentials "${mavenHost} ${mavenUsername}:${mavenPassword}" \
         --repository "${mavenRepo}" \
         --cache $out/cache \
