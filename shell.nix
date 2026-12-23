@@ -63,7 +63,7 @@ pkgs.mkShell {
 
     sectery-deploy() {
       nixos-rebuild switch \
-        --fast \
+        --no-reexec \
         --target-host root@$HOST_NAME.$DOMAIN \
         -I nixos-config=./infra/configuration.nix
     }

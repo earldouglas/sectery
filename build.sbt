@@ -9,10 +9,10 @@ semanticdbVersion := scalafixSemanticdb.revision
 scalacOptions += "-Wunused:imports"
 
 assembly / assemblyMergeStrategy := {
-  case x if x.startsWith("META-INF/") => MergeStrategy.discard
-  case "module-info.class"            => MergeStrategy.discard
-  case "logback.xml"                  => MergeStrategy.first
-  case x => ((assembly / assemblyMergeStrategy).value)(x)
+  case PathList("META-INF", "services", xs @ _*) =>
+    MergeStrategy.filterDistinctLines
+  case PathList("META-INF", xs @ _*) => MergeStrategy.discard
+  case x                             => MergeStrategy.first
 }
 
 lazy val domain =
@@ -85,6 +85,7 @@ lazy val producers =
       libraryDependencies += "ch.qos.logback" % "logback-classic" % "1.6.5",
       libraryDependencies += "dev.zio" %% "zio-logging" % zioLoggingVersion,
       libraryDependencies += "dev.zio" %% "zio-logging-slf4j2" % zioLoggingVersion,
+      libraryDependencies += "org.slf4j" % "slf4j-simple" % "2.0.17",
       assembly / mainClass := Some("sectery.producers.Main"),
       assembly / assemblyJarName := s"${name.value}.jar",
       Compile / run / fork := true
@@ -101,6 +102,7 @@ lazy val irc =
       libraryDependencies += "ch.qos.logback" % "logback-classic" % "1.6.5",
       libraryDependencies += "dev.zio" %% "zio-logging" % zioLoggingVersion,
       libraryDependencies += "dev.zio" %% "zio-logging-slf4j2" % zioLoggingVersion,
+      libraryDependencies += "org.slf4j" % "slf4j-simple" % "2.0.17",
       assembly / mainClass := Some("sectery.irc.Main"),
       assembly / assemblyJarName := s"${name.value}.jar",
       Compile / run / fork := true
@@ -118,6 +120,7 @@ lazy val slack =
       libraryDependencies += "ch.qos.logback" % "logback-classic" % "1.6.5",
       libraryDependencies += "dev.zio" %% "zio-logging" % zioLoggingVersion,
       libraryDependencies += "dev.zio" %% "zio-logging-slf4j2" % zioLoggingVersion,
+      libraryDependencies += "org.slf4j" % "slf4j-simple" % "2.0.17",
       assembly / mainClass := Some("sectery.slack.Main"),
       assembly / assemblyJarName := s"${name.value}.jar",
       Compile / run / fork := true
@@ -128,7 +131,7 @@ lazy val producers_assembly =
   project
     .settings(
       name := "sectery-producers",
-      libraryDependencies += "org.slf4j" % "slf4j-simple" % "2.0.17",
+      autoScalaLibrary := false,
       Compile / packageBin := Def.uncached((producers / assembly).value)
     )
 
@@ -136,7 +139,7 @@ lazy val irc_assembly =
   project
     .settings(
       name := "sectery-irc",
-      libraryDependencies += "org.slf4j" % "slf4j-simple" % "2.0.17",
+      autoScalaLibrary := false,
       Compile / packageBin := Def.uncached((irc / assembly).value)
     )
 
@@ -144,7 +147,7 @@ lazy val slack_assembly =
   project
     .settings(
       name := "sectery-slack",
-      libraryDependencies += "org.slf4j" % "slf4j-simple" % "2.0.17",
+      autoScalaLibrary := false,
       Compile / packageBin := Def.uncached((slack / assembly).value)
     )
 
