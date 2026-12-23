@@ -3,6 +3,7 @@ package sectery.usecases
 import sectery.control.Monad._
 import sectery.control._
 import sectery.domain.entities._
+import sectery.domain.operations.Auth
 import sectery.effects._
 import sectery.usecases.responders._
 
@@ -61,7 +62,20 @@ class Responders[
       )
     new HelpResponder(allExceptHelp) :: allExceptHelp
 
+  val whoamiResponder: AuthResponder[WhoamiResponder.Permission, F] =
+    new WhoamiResponder
+
   def respondToMessage(rx: Rx): F[List[Tx]] =
-    summon[Traversable[F]]
-      .traverse(responders)(_.respondToMessage(rx))
-      .map(_.flatten)
+
+    given whoamiAuth: Auth[WhoamiResponder.Permission, F] =
+      new Auth[WhoamiResponder.Permission, F]:
+        override val getAuth: F[WhoamiResponder.Permission] =
+          summon[Monad[F]].pure:
+            new WhoamiResponder.Permission {}
+
+    summon[Monad[F]].reduce(
+      whoamiResponder.response(rx),
+      summon[Traversable[F]]
+        .traverse(responders)(_.respondToMessage(rx))
+        .map(_.flatten)
+    )(_ ++ _)
