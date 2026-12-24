@@ -35,7 +35,7 @@ class StockResponder[F[_]: Monad: Stock: Traversable: GetConfig]
             summon[Stock[F]]
               .getQuote(symbol)
               .map {
-                case Some(quote) => quote
+                case Some(quote) => quote.summary
                 case None        => s"${symbol}: stonk not found"
               }
           }

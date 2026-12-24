@@ -35,11 +35,29 @@ class LiveStockSuite extends FunSuite:
                 "/io/finnhub/api/v1/quote?symbol=FOO&token=alligator3"
               )
             )
+          case "https://finnhub.io/api/v1/stock/metric?symbol=VOO&metric=all&token=alligator3" =>
+            Response(
+              status = 200,
+              headers = Map.empty,
+              body = Resource.read(
+                "/io/finnhub/api/v1/stock/metric?symbol=VOO&metric=all&token=alligator3"
+              )
+            )
 
   test("Retrieve quote for VOO") {
+    val expected: Stock.Quote =
+      Stock.Quote(
+        symbol = "VOO",
+        currentPrice = 680.38f,
+        changeOfTheDay = Some(4.99f),
+        changePercentageOfTheDay = Some(0.7388f),
+        changePercentageQoQ = Some(-6.0103f),
+        changePercentageHoH = Some(-2.6406f),
+        changePercentageYoY = Some(6.3853f)
+      )
     assertEquals(
       obtained = LiveStock("alligator3").getQuote("VOO"),
-      expected = Some("VOO: 390.09 +0.68 (+0.17%)")
+      expected = Some(expected)
     )
   }
 
