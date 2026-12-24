@@ -11,10 +11,19 @@ class StockResponderSuite extends FunSuite:
   test("@stock <symbol> produces quote") {
 
     given getQuote: Stock[Id] with
-      override def getQuote(symbol: String): Id[Option[String]] =
+      override def getQuote(symbol: String): Id[Option[Stock.Quote]] =
         symbol match {
           case "VOO" =>
-            Some("VOO: 390.09 +0.68 (+0.17%)")
+            Some:
+              Stock.Quote(
+                symbol = "VOO",
+                currentPrice = 680.38f,
+                changeOfTheDay = Some(4.99f),
+                changePercentageOfTheDay = Some(0.7388f),
+                changePercentageQoQ = Some(-6.0103f),
+                changePercentageHoH = Some(-2.6406f),
+                changePercentageYoY = Some(6.3853f)
+              )
           case _ => throw new Exception("unexpected")
         }
 
@@ -37,7 +46,7 @@ class StockResponderSuite extends FunSuite:
           "irc",
           "#foo",
           None,
-          "VOO: 390.09 +0.68 (+0.17%)"
+          "VOO: 680.38 +4.99 (+0.74%) QoQ: -6.01% HoH: -2.64% YoY: +6.39%"
         )
       )
 
@@ -50,7 +59,8 @@ class StockResponderSuite extends FunSuite:
   test("@stock produces help with no user-configured symbol") {
 
     given getQuote: Stock[Id] with
-      override def getQuote(symbol: String): Id[Option[String]] = ???
+      override def getQuote(symbol: String): Id[Option[Stock.Quote]] =
+        ???
 
     given getConfig: GetConfig[Id] with
       override def getConfig(
@@ -84,10 +94,19 @@ class StockResponderSuite extends FunSuite:
   test("@stock produces quote with user-configured symbol") {
 
     given getQuote: Stock[Id] with
-      override def getQuote(symbol: String): Id[Option[String]] =
+      override def getQuote(symbol: String): Id[Option[Stock.Quote]] =
         symbol match {
           case "VOO" =>
-            Some("VOO: 390.09 +0.68 (+0.17%)")
+            Some:
+              Stock.Quote(
+                symbol = "VOO",
+                currentPrice = 680.38f,
+                changeOfTheDay = Some(4.99f),
+                changePercentageOfTheDay = Some(0.7388f),
+                changePercentageQoQ = Some(-6.0103f),
+                changePercentageHoH = Some(-2.6406f),
+                changePercentageYoY = Some(6.3853f)
+              )
           case _ => throw new Exception("unexpected")
         }
 
@@ -114,7 +133,7 @@ class StockResponderSuite extends FunSuite:
           "irc",
           "#foo",
           None,
-          "VOO: 390.09 +0.68 (+0.17%)"
+          "VOO: 680.38 +4.99 (+0.74%) QoQ: -6.01% HoH: -2.64% YoY: +6.39%"
         )
       )
 
@@ -127,7 +146,7 @@ class StockResponderSuite extends FunSuite:
   test("@stock FOO produces unknown symbol error") {
 
     given getQuote: Stock[Id] with
-      override def getQuote(symbol: String): Id[Option[String]] =
+      override def getQuote(symbol: String): Id[Option[Stock.Quote]] =
         None
 
     given getConfig: GetConfig[Id] with
